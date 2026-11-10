@@ -1,0 +1,44 @@
+
+FROM apache/spark:3.5.3
+
+USER root
+
+# Dependencies needed to compile Python 3.11
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    wget \
+    ca-certificates \
+    libssl-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    libffi-dev \
+    liblzma-dev \
+    libncurses-dev \
+    uuid-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Build Python 3.11 using the Spark image's own GLIBC
+WORKDIR /tmp
+
+RUN wget -q https://www.python.org/ftp/python/3.11.9/Python-3.11.9.tgz && \
+    tar -xzf Python-3.11.9.tgz && \
+    cd Python-3.11.9 && \
+    ./configure --prefix=/opt/python311 && \
+    make -j2 && \
+    make install && \
+    ln -sf /opt/python311/bin/python3.11 /usr/local/bin/python3 && \
+    cd / && \
+    rm -rf /tmp/Python-3.11.9*
+
+# Python executable for distributed PySpark
+ENV PYSPARK_PYTHON=/opt/python311/bin/python3.11
+
+WORKDIR /opt/spark
+
+USER spark
+
+# Verify the compiled interpreter and native modules as the runtime user.
+RUN /opt/python311/bin/python3.11 -c "import sys, ssl, sqlite3, bz2, lzma, ctypes; assert sys.version_info[:2] == (3, 11); print(sys.version)"
