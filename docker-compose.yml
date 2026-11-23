@@ -8,7 +8,9 @@ services:
     ports:
       - "9092:9092"
     environment:
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:-5L6g3nShT-eMCtK--X86sw}
       KAFKA_NODE_ID: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
@@ -62,23 +64,26 @@ services:
 
   # 5. MINIO DATA LAKE
   minio:
-    image: pgsty/minio:latest
+    image: ${MINIO_IMAGE:-pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372}
     container_name: minio
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin123
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
     volumes:
       - minio_data:/data
 
   # 6. JUPYTER NOTEBOOK
   jupyter:
-    image: quay.io/jupyter/pyspark-notebook:x86_64-spark-3.5.3
+    build:
+      context: .
+      dockerfile: Dockerfile.jupyter
+    image: saas-jupyter:3.5.3
     container_name: jupyter
-    command: start-notebook.py --NotebookApp.token=saas123
+    command: start-notebook.py
     ports:
       - "8888:8888"
       - "4040:4040"
@@ -86,11 +91,29 @@ services:
       SPARK_MASTER: spark://spark-master:7077
       PYSPARK_PYTHON: /opt/python311/bin/python3.11
       PYSPARK_DRIVER_PYTHON: /opt/conda/bin/python
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:?Set JUPYTER_TOKEN in .env}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
     volumes:
       - ./notebooks:/home/jovyan/work
       - ./data:/home/jovyan/data
+      - ./producer.py:/home/jovyan/producer.py:ro
+      - ./report:/home/jovyan/report
     depends_on:
       - spark-master
+
+  spark-history:
+    image: apache/spark:3.5.3
+    user: "185:100"
+    profiles: [history]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.history.HistoryServer"]
+    environment:
+      SPARK_HISTORY_OPTS: "-Dspark.history.fs.logDirectory=file:/opt/spark-events -Dspark.history.ui.port=18080 -Dspark.history.retainedApplications=20"
+      SPARK_DAEMON_MEMORY: 512m
+    ports:
+      - "18080:18080"
+    volumes:
+      - ./notebooks/spark-events:/opt/spark-events:ro
 
 volumes:
   kafka_data:

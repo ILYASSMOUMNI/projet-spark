@@ -1,0 +1,4 @@
+# Install into the Jupyter driver; do not install a different PySpark distribution.
+kafka-python==2.2.15
+graphframes-py==0.9.3
+nose==1.3.7

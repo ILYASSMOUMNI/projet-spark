@@ -1,0 +1,4 @@
+*
+!Dockerfile.spark
+!Dockerfile.jupyter
+!requirements.txt

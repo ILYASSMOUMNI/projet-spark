@@ -1,0 +1,39 @@
+# Source-only submission for the teacher.
+# Everything stays on disk; only the required project files below enter Git.
+# Add an exception here when adding a new required source file.
+/*
+
+# Reproducible environment and launch instructions (never include the real .env).
+!/.gitignore
+!/.dockerignore
+!/.env.example
+!/Dockerfile.spark
+!/Dockerfile.jupyter
+!/docker-compose.yml
+!/requirements.txt
+!/Readme.md
+!/producer.py
+
+# Input datasets used by the assignment; exclude copies and notebook checkpoints.
+!/data/
+/data/*
+!/data/restaurants.json
+!/data/orders_history.jsonl
+
+# Parts 1-6 and their required shared modules.
+!/notebooks/
+/notebooks/*
+!/notebooks/validate_cluster.py
+!/notebooks/02_spark_rdd.ipynb
+!/notebooks/03_spark_dataframe.ipynb
+!/notebooks/04_structured_streaming.py
+!/notebooks/05_production_pipeline.py
+!/notebooks/06_graphframes.py
+!/notebooks/06_graphx.scala
+!/notebooks/platform_common.py
+!/notebooks/cluster_guard.py
+!/notebooks/benchmark_distance.py
+
+# Reports, PDFs (including the assignment), screenshots, evidence, generated
+# outputs, event logs, backups, local notes and development helpers are excluded
+# by the rules above. Do not add them with git add --force.
