@@ -34,6 +34,36 @@
 !/notebooks/cluster_guard.py
 !/notebooks/benchmark_distance.py
 
-# Reports, PDFs (including the assignment), screenshots, evidence, generated
-# outputs, event logs, backups, local notes and development helpers are excluded
-# by the rules above. Do not add them with git add --force.
+# Next.js multi-tenant analytics dashboard (source only; never commit node_modules/.next/.env).
+!/dashboard/
+/dashboard/*
+!/dashboard/README.md
+!/dashboard/package.json
+!/dashboard/package-lock.json
+!/dashboard/next.config.ts
+!/dashboard/tsconfig.json
+!/dashboard/postcss.config.mjs
+!/dashboard/src/
+!/dashboard/src/**
+
+# LaTeX presentation source, assets, reproducibility scripts and generated PDFs.
+!/presentation/
+/presentation/*
+!/presentation/soutenance_saas_multitenant.tex
+!/presentation/assets/
+/presentation/assets/*
+!/presentation/assets/*.png
+
+!/scripts/
+/scripts/*
+!/scripts/create_jalon1_report.py
+!/scripts/generate_presentation_assets.py
+
+!/output/
+/output/*
+!/output/pdf/
+/output/pdf/*
+!/output/pdf/Presentation_Soutenance_SaaS_MultiTenant.pdf
+!/output/pdf/Rapport_Jalon1_Parties123_Moumni_Lamrabet.pdf
+
+# Other reports, screenshots, raw evidence, event logs, backups and local helpers remain excluded.

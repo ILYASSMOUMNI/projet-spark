@@ -1,0 +1,721 @@
+% !TEX program = pdflatex
+% Presentation de soutenance (16:9) — Theme clair, aere et facile a expliquer
+% EMSI 5IASD 3 — Projet Big Data SaaS Multi-Tenant — Iliass Moumni & Houda Lamrabet
+
+\documentclass[10pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\frenchbsetup{StandardLists=true}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage[
+  paperwidth=25.4cm,
+  paperheight=14.2875cm,
+  left=1.0cm,
+  right=1.0cm,
+  top=0.65cm,
+  bottom=1.0cm
+]{geometry}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc}
+\usepackage{tcolorbox}
+
+% ---------------------------------------------------------------------------
+% Light, Non-Dark, Projector-Friendly Palette
+% ---------------------------------------------------------------------------
+\definecolor{BgLight}{HTML}{F8FAFC}
+\definecolor{CardWhite}{HTML}{FFFFFF}
+\definecolor{InkDark}{HTML}{0F172A}
+\definecolor{InkBody}{HTML}{334155}
+\definecolor{InkMuted}{HTML}{64748B}
+\definecolor{BorderSoft}{HTML}{CBD5E1}
+
+\definecolor{TealMain}{HTML}{0F766E}
+\definecolor{TealSoft}{HTML}{F0FDFA}
+\definecolor{TealBorder}{HTML}{99F6E4}
+
+\definecolor{SkyMain}{HTML}{0369A1}
+\definecolor{SkySoft}{HTML}{F0F9FF}
+\definecolor{SkyBorder}{HTML}{BAE6FD}
+
+\definecolor{AmberMain}{HTML}{B45309}
+\definecolor{AmberSoft}{HTML}{FFFBEB}
+\definecolor{AmberBorder}{HTML}{FDE68A}
+
+\definecolor{RedMain}{HTML}{DC2626}
+\definecolor{RedSoft}{HTML}{FEF2F2}
+\definecolor{RedBorder}{HTML}{FECACA}
+
+\pagecolor{BgLight}
+\color{InkDark}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% Clean compact lists
+\renewcommand{\labelitemi}{\textcolor{TealMain}{\small$\bullet$}}
+\let\olditemize\itemize
+\def\itemize{\olditemize\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\leftmargini}{1.2em}}
+\let\oldenumerate\enumerate
+\def\enumerate{\oldenumerate\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}\setlength{\leftmargini}{1.4em}}
+
+% ---------------------------------------------------------------------------
+% Slide Frame Header & Footer Macros
+% ---------------------------------------------------------------------------
+\newcounter{slidenum}
+\newcommand{\totalslides}{13}
+
+\newcommand{\startslide}[3]{%
+  \clearpage
+  \stepcounter{slidenum}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[TealMain] (current page.north west) rectangle ([yshift=-0.15cm]current page.north east);
+    \draw[BorderSoft, line width=0.5pt]
+      ([xshift=1.0cm, yshift=0.78cm]current page.south west) --
+      ([xshift=-1.0cm, yshift=0.78cm]current page.south east);
+    \node[anchor=west, font=\footnotesize\color{InkMuted}]
+      at ([xshift=1.0cm, yshift=0.42cm]current page.south west)
+      {EMSI · 5IASD 3 \quad|\quad Plateforme Big Data SaaS Multi-Tenant \quad|\quad Iliass Moumni \& Houda Lamrabet};
+    \node[anchor=east, font=\footnotesize\bfseries\color{TealMain},
+      fill=TealSoft, draw=TealBorder, rounded corners=4pt, inner xsep=6pt, inner ysep=2.2pt]
+      at ([xshift=-1.0cm, yshift=0.42cm]current page.south east)
+      {\theslidenum\ / \totalslides};
+  \end{tikzpicture}%
+  \vspace*{-0.12cm}%
+  {\fontsize{8}{10}\selectfont\bfseries\color{TealMain}\MakeUppercase{#1}\par}%
+  \vspace{4pt}%
+  {\fontsize{18}{21}\selectfont\bfseries\color{InkDark}#2\par}%
+  \if\relax\detokenize{#3}\relax\else\vspace{3pt}{\fontsize{9.5}{12}\selectfont\color{InkMuted}#3\par}\fi
+  \vspace{5pt}%
+  {\color{BorderSoft}\hrule height 0.6pt}%
+  \vspace{0.28cm}%
+}
+
+% Reusable Light Cards
+\newtcolorbox{softbox}[2][TealMain]{%
+  colback=CardWhite,
+  colframe=#1!45!BorderSoft,
+  leftrule=3pt, rightrule=0.6pt, toprule=0.6pt, bottomrule=0.6pt,
+  arc=5pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=0pt, after skip=0pt,
+  fonttitle=\bfseries\small\color{#1},
+  coltitle=#1,
+  colbacktitle=#1!6!white,
+  titlerule=0.4pt,
+  title={#2}
+}
+
+\newtcolorbox{imgbox}[1]{%
+  colback=CardWhite,
+  colframe=BorderSoft,
+  boxrule=0.7pt,
+  arc=5pt,
+  left=6pt, right=6pt, top=5pt, bottom=5pt,
+  toptitle=3pt, bottomtitle=3pt,
+  before skip=0pt, after skip=0pt,
+  fonttitle=\bfseries\small\color{InkDark},
+  coltitle=InkDark,
+  colbacktitle=BgLight,
+  titlerule=0.4pt,
+  title={#1}
+}
+
+\newtcolorbox{takeaway}[1][TealMain]{%
+  colback=#1!7!white,
+  colframe=#1!38!white,
+  leftrule=3pt, rightrule=0.6pt, toprule=0.6pt, bottomrule=0.6pt,
+  arc=5pt,
+  left=9pt, right=9pt, top=5pt, bottom=5pt,
+  before skip=0pt, after skip=0pt,
+  fontupper=\small\color{InkDark}
+}
+
+\newcommand{\pill}[2][Teal]{%
+  \tikz[baseline=(X.base)]\node[draw=#1Border, fill=#1Soft, rounded corners=4pt, inner xsep=7pt, inner ysep=3pt, font=\footnotesize\bfseries\color{#1Main}] (X) {#2};%
+}
+
+\begin{document}
+
+% ===========================================================================
+% SLIDE 1 — COUVERTURE CLAIRE & LUMINEUSE
+% ===========================================================================
+\stepcounter{slidenum}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[CardWhite] (current page.south west) rectangle (current page.north east);
+  \fill[TealMain] (current page.north west) rectangle ([yshift=-0.22cm]current page.north east);
+  \fill[TealSoft] ([xshift=16.0cm, yshift=-0.22cm]current page.north west) rectangle (current page.south east);
+  \draw[TealBorder, line width=0.9pt]
+    ([xshift=16.0cm, yshift=-0.22cm]current page.north west) --
+    ([xshift=16.0cm, yshift=0cm]current page.south west);
+\end{tikzpicture}
+
+\begin{minipage}[t]{0.59\textwidth}
+  \vspace*{0.85cm}
+  {\footnotesize\bfseries\color{TealMain} EMSI \ · \ 5ÈME ANNÉE (5IASD 3) \ · \ ÉCOSYSTÈME BIG DATA 2 \ · \ 2026--2027}\par
+
+  \vspace{0.75cm}
+  {\fontsize{29}{34}\selectfont\bfseries\color{InkDark} Plateforme Big Data\\[3pt] pour un SaaS Multi-Tenant}\par
+
+  \vspace{0.55cm}
+  {\fontsize{12.5}{17}\selectfont\color{InkBody} Traitement batch, streaming temps réel, graphes d'accès RBAC et tableau de bord analytique Next.js}\par
+
+  \vspace{0.85cm}
+  \pill[Teal]{Apache Spark 3.5} \hspace{3pt}
+  \pill[Sky]{Kafka KRaft} \hspace{3pt}
+  \pill[Amber]{MinIO \& Delta Lake}\\[7pt]
+  \pill[Teal]{GraphFrames \& GraphX} \hspace{3pt}
+  \pill[Sky]{Dashboard Next.js}
+
+  \vspace{1.15cm}
+  {\color{BorderSoft}\hrule height 0.7pt}
+  \vspace{0.35cm}
+  {\normalsize\color{InkBody} Réalisé par : \textbf{\color{InkDark}Iliass Moumni} \ \& \ \textbf{\color{InkDark}Houda Lamrabet}}\\[4pt]
+  {\footnotesize\color{InkMuted} Soutenance finale · Campagne vérifiée \texttt{verified\_20261123\_141754} (UTC)}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.35\textwidth}
+  \vspace*{0.85cm}
+  \begin{center}
+    {\normalsize\bfseries\color{TealMain} Le projet en 4 étapes simples}\\[14pt]
+    \begin{tikzpicture}[node distance=0.52cm]
+      \node[draw=BorderSoft, fill=CardWhite, rounded corners=7pt, text width=6.8cm, inner sep=9pt, align=left] (s1)
+        {\small\bfseries\color{TealMain}1. Collecter les événements\\[2pt]\footnotesize\color{InkBody}Producteur JSON $\rightarrow$ Kafka \texttt{orders} (20 evt/s)};
+      \node[draw=BorderSoft, fill=CardWhite, rounded corners=7pt, text width=6.8cm, inner sep=9pt, align=left, below=of s1] (s2)
+        {\small\bfseries\color{SkyMain}2. Traiter en distribué\\[2pt]\footnotesize\color{InkBody}SparkCore RDD, Spark SQL \& Streaming};
+      \node[draw=BorderSoft, fill=CardWhite, rounded corners=7pt, text width=6.8cm, inner sep=9pt, align=left, below=of s2] (s3)
+        {\small\bfseries\color{AmberMain}3. Fiabiliser le stockage\\[2pt]\footnotesize\color{InkBody}Bronze $\rightarrow$ Silver Parquet $\rightarrow$ Gold Delta};
+      \node[draw=BorderSoft, fill=CardWhite, rounded corners=7pt, text width=6.8cm, inner sep=9pt, align=left, below=of s3] (s4)
+        {\small\bfseries\color{InkDark}4. Auditer \& visualiser\\[2pt]\footnotesize\color{InkBody}Graphes multi-tenant + Dashboard Next.js};
+      \draw[-{Stealth[length=5pt]}, TealMain, line width=1.1pt] (s1) -- (s2);
+      \draw[-{Stealth[length=5pt]}, TealMain, line width=1.1pt] (s2) -- (s3);
+      \draw[-{Stealth[length=5pt]}, TealMain, line width=1.1pt] (s3) -- (s4);
+    \end{tikzpicture}
+  \end{center}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 2 — PROBLÈME & ARCHITECTURE GLOBALE
+% ===========================================================================
+\startslide{Vue d'ensemble}{Pourquoi cette architecture Big Data ?}{Déporter l'analytique hors de PostgreSQL grâce au pipeline Médaillon}
+
+\begin{takeaway}[TealMain]
+  \textbf{En une phrase :} au lieu de surcharger PostgreSQL avec des requêtes analytiques lourdes, on envoie les événements vers \textbf{Kafka $\rightarrow$ Spark $\rightarrow$ MinIO (Bronze / Silver / Gold)} et on affiche les résultats dans \textbf{Next.js}.
+\end{takeaway}
+
+\vspace{0.45cm}
+\begin{center}
+\begin{tikzpicture}[node distance=0.58cm]
+  \tikzstyle{pbox}=[draw=BorderSoft, fill=CardWhite, rounded corners=7pt, text width=3.75cm, minimum height=2.15cm, align=center, inner sep=6pt]
+  \node[pbox, draw=SkyMain, line width=1pt] (n1) {\small\bfseries\color{SkyMain}1. Producteur\\[4pt]\footnotesize\color{InkBody}50\,000 batch\\20 evt/s temps réel};
+  \node[pbox, draw=TealMain, line width=1pt, right=of n1] (n2) {\small\bfseries\color{TealMain}2. Apache Kafka\\[4pt]\footnotesize\color{InkBody}Topic \texttt{orders}\\3 partitions (KRaft)};
+  \node[pbox, draw=TealMain, fill=TealSoft, line width=1.3pt, right=of n2] (n3) {\small\bfseries\color{TealMain}3. Spark 3.5.3\\[4pt]\footnotesize\color{InkBody}RDD · SQL · Streaming\\GraphFrames · GraphX};
+  \node[pbox, draw=AmberMain, line width=1pt, right=of n3] (n4) {\small\bfseries\color{AmberMain}4. MinIO / Delta\\[4pt]\footnotesize\color{InkBody}Bronze (JSON) $\rightarrow$ Silver\\Gold (Delta / Parquet)};
+  \node[pbox, draw=InkDark, line width=1pt, right=of n4] (n5) {\small\bfseries\color{InkDark}5. Next.js\\[4pt]\footnotesize\color{InkBody}Console analytique\\multi-tenant};
+  \draw[-{Stealth[length=6pt]}, TealMain, line width=1.3pt] (n1) -- (n2);
+  \draw[-{Stealth[length=6pt]}, TealMain, line width=1.3pt] (n2) -- (n3);
+  \draw[-{Stealth[length=6pt]}, TealMain, line width=1.3pt] (n3) -- (n4);
+  \draw[-{Stealth[length=6pt]}, TealMain, line width=1.3pt] (n4) -- (n5);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.5cm}
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Batch historique}
+    {\fontsize{19}{22}\selectfont\bfseries\color{TealMain} 50\,000} {\small commandes}\\[4pt]
+    {\footnotesize\color{InkBody} 200 restaurants · 5 villes\\CA livré : \textbf{2,35 M MAD}}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[SkyMain]{Temps réel \& Delta}
+    {\fontsize{19}{22}\selectfont\bfseries\color{SkyMain} 4\,302} {\small lignes Silver}\\[4pt]
+    {\footnotesize\color{InkBody} 15 fenêtres Gold Delta\\Reprise 2 min : \textbf{0 perte}}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[AmberMain]{Sécurité multi-tenant}
+    {\fontsize{19}{22}\selectfont\bfseries\color{AmberMain} 3 tenants} {\small · 36 sommets}\\[4pt]
+    {\footnotesize\color{InkBody} 42 motifs · 6 alertes\\\textbf{0 fuite inter-tenant}}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 3 — PARTIE 1 : CLUSTER & POSITIONNEMENT
+% ===========================================================================
+\startslide{Partie 1 · Cluster et positionnement}{Un cluster Docker prêt pour le calcul distribué}{Topologie Master/Worker et justification d'Apache Spark face à MapReduce}
+
+\begin{minipage}[t]{0.43\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Les 4 rôles dans notre déploiement}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Driver (Jupyter) :} construit le plan et lance les actions.
+      \item \textbf{SparkContext :} relie le programme au Master.
+      \item \textbf{Master :} distribue les 4 cœurs aux applications.
+      \item \textbf{2 Workers :} hébergent les Executors (2 cœurs / 2 Gio).
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.22cm}
+  \begin{softbox}[SkyMain]{Pourquoi Spark plutôt que MapReduce ?}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Calcul en RAM :} évite les écritures disque entre chaque étape.
+      \item \textbf{Moteur unifié :} batch, SQL, streaming Kafka et graphes sur le même cluster.
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.22cm}
+  \begin{softbox}[AmberMain]{Incident résolu en pratique}
+    {\footnotesize Un notebook RDD inactif retenait les 4 cœurs $\rightarrow$ \textbf{plafond à 2 cœurs/app} et alignement Python 3.11 sur les Workers.}
+  \end{softbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.545\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Capture réelle : Spark Master UI (\texttt{localhost:8081})}
+    \centering
+    \includegraphics[width=\textwidth,height=6.8cm,keepaspectratio]{assets/spark_master_crop.png}\\[6pt]
+    {\footnotesize\color{InkBody} \textbf{Preuve :} 2 Workers \texttt{ALIVE} (4 cœurs · 4,0 GiB), 1 application active plafonnée à 2 cœurs (\texttt{sc.defaultParallelism = 2}).}
+  \end{imgbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 4 — PARTIE 2 : SPARKCORE (RDD) & DAG
+% ===========================================================================
+\startslide{Partie 2 · SparkCore (RDD)}{Comprendre le moteur distribué avec les RDD}{Agrégations batch, mécanisme de shuffle et tolérance aux pannes par lineage}
+
+\begin{minipage}[t]{0.45\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{CA livré par ville (12\,426 \texttt{DELIVERED})}
+    \centering\footnotesize
+    \begin{tabular}{lrr}
+      \toprule
+      \textbf{Ville} & \textbf{CA livré (MAD)} & \textbf{Panier moy.} \\
+      \midrule
+      Fes & \textbf{481\,057,21} & 188,80 \\
+      Rabat & 475\,162,76 & \textbf{191,14} \\
+      Casablanca & 472\,498,54 & 189,00 \\
+      Tanger & 470\,467,56 & 189,70 \\
+      Marrakech & 451\,643,24 & 187,25 \\
+      \bottomrule
+    \end{tabular}\\[4pt]
+    {\scriptsize\color{InkMuted} Top 5 (\texttt{takeOrdered}) : \textbf{R-018 (86)}, R-106 (80), R-135 (78)}
+  \end{softbox}
+
+  \vspace{0.22cm}
+  \begin{softbox}[SkyMain]{3 idées simples à expliquer}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Lazy vs Action :} \texttt{map/filter/reduceByKey} créent le plan ; \texttt{collect/count} exécutent.
+      \item \textbf{Shuffle léger :} \texttt{reduceByKey} agrège d'abord localement $\rightarrow$ seulement \textbf{463 octets} échangés.
+      \item \textbf{Tolérance aux pannes :} le \textbf{lineage} recalcule toute partition perdue depuis MinIO.
+    \end{itemize}
+  \end{softbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.525\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Capture réelle : DAG Spark UI — Job 5 (2 stages)}
+    \centering
+    \includegraphics[width=\textwidth,height=7.3cm,keepaspectratio]{assets/rdd_dag_crop.png}\\[4pt]
+    {\footnotesize\color{InkBody} \textbf{Stage 5} (lecture + combine local : 606,3 KiB) $\rightarrow$ \textbf{Shuffle 463 B} $\rightarrow$ \textbf{Stage 6} (\texttt{collect}).}
+  \end{imgbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 5 — PARTIE 3 : SPARK SQL, DATAFRAMES & SILVER
+% ===========================================================================
+\startslide{Partie 3 · Spark SQL et DataFrames}{Industrialiser avec Catalyst et la couche Silver Parquet}{Schéma explicite, jointure broadcastée et lecture simple de \texttt{explain(True)}}
+
+\begin{minipage}[t]{0.56\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Ce que l'API structurée garantit}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Schéma strict (\texttt{StructType}) :} zéro inférence sur les 50\,000 commandes et 200 restaurants.
+      \item \textbf{Cohérence totale :} CA strictement identique entre \textbf{RDD, DataFrame et SQL} ; 0 référence orpheline.
+      \item \textbf{Stockage Silver Parquet :} écrit dans \texttt{lake/silver/orders\_history/} partitionné par \texttt{city} (12,55 Mo JSON $\rightarrow$ \textbf{1,29 Mo Parquet}, compression $\times$9,7).
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.26cm}
+  \begin{softbox}[SkyMain]{Expliquer \texttt{explain(True)} en 3 étapes}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Plan logique :} jointure gauche sur \texttt{restaurant\_id}.
+      \item \textbf{Plan optimisé (Catalyst) :} pousse automatiquement le filtre \texttt{isnotnull} avant la jointure.
+      \item \textbf{Plan physique :} sélectionne \textbf{\texttt{BroadcastHashJoin}} (diffuse les 200 restaurants $\rightarrow$ \textbf{zéro shuffle} sur les 50\,000 commandes).
+    \end{enumerate}
+  \end{softbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.415\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Capture réelle : Plan SQL (Requête 31)}
+    \centering
+    \includegraphics[width=0.92\textwidth,height=7.3cm,keepaspectratio]{assets/sql_plan_top.png}\\[4pt]
+    {\footnotesize\color{InkBody} \texttt{BroadcastExchange} $\rightarrow$ \texttt{BroadcastHashJoin} fusionné par \texttt{WholeStageCodegen}.}
+  \end{imgbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 6 — PARTIE 3 : BENCHMARKS
+% ===========================================================================
+\startslide{Partie 3 · Benchmarks contrôlés}{Pourquoi Catalyst et le natif vont plus de 2× plus vite}{Comparaison RDD vs DataFrame et UDF Python vs \texttt{when/otherwise} (3 essais alternés)}
+
+\begin{center}
+  \includegraphics[height=6.25cm,keepaspectratio]{assets/bench_light.png}
+\end{center}
+
+\vspace{0.25cm}
+\begin{minipage}[t]{0.485\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Pourquoi DataFrame ($\times$2,40) et Natif ($\times$2,36) gagnent ?}
+    {\footnotesize Les opérations restent à \textbf{100\,\% dans la JVM} : \textbf{Catalyst} optimise le plan et \textbf{Tungsten} génère du bytecode compilé rapide.}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[AmberMain]{Pourquoi RDD \& UDF Python ralentissent ?}
+    {\footnotesize Ce sont des \textbf{boîtes noires} pour Catalyst : Spark doit sérialiser chaque ligne entre la JVM et Python. \textit{(\texttt{Dataset[T]} typé existe en Scala/Java, pas en PySpark.)}}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 7 — PARTIE 4 : STRUCTURED STREAMING
+% ===========================================================================
+\startslide{Partie 4 · Structured Streaming}{Passer au temps réel depuis Apache Kafka}{Modèle table infinie, micro-batches 10 s et rejet d'un événement en retard (+15 min)}
+
+\begin{minipage}[t]{0.48\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Comment fonctionne le flux Kafka ?}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Table infinie :} le topic \texttt{orders} (20 evt/s, 2\,000 msg) est lu en continu et parsé via \texttt{from\_json}.
+      \item \textbf{Micro-batch (10 s) :} traite par lots réguliers avec \textbf{exactly-once} (vs mode \texttt{continuous} at-least-once).
+      \item \textbf{Archivage Bronze :} 2\,000 JSON bruts conservés dans \texttt{lake/bronze/orders\_raw/}.
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.28cm}
+  \begin{softbox}[SkyMain]{Les 3 modes de sortie en 3 lignes}
+    \footnotesize
+    \begin{tabular}{ll}
+      \textbf{\color{TealMain}\texttt{append}} & Nouvelles lignes finales (Bronze, fenêtres) \\[3pt]
+      \textbf{\color{SkyMain}\texttt{update}} & Seulement les lignes modifiées \\[3pt]
+      \textbf{\color{AmberMain}\texttt{complete}} & Toute la table agrégée (ville $\times$ statut) \\
+    \end{tabular}
+  \end{softbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.495\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[AmberMain]{Watermark 10 min : cas réel observé}
+    {\footnotesize \textbf{Règle :} $\mathrm{Watermark} = \max(\mathrm{event\_time}) - 10\ \mathrm{min}$.}
+
+    \vspace{0.25cm}
+    \begin{center}
+    \begin{tikzpicture}[node distance=0.45cm]
+      \node[draw=SkyBorder, fill=SkySoft, rounded corners=6pt, text width=9.4cm, inner sep=7pt, align=left] (e1)
+        {\footnotesize\bfseries\color{SkyMain}1. Horodatage réel de l'événement (UTC)\\[2pt]\small\texttt{14:09:58} \footnotesize\color{InkBody} (livreur momentanément hors réseau)};
+      \node[draw=AmberBorder, fill=AmberSoft, rounded corners=6pt, text width=9.4cm, inner sep=7pt, align=left, below=of e1] (e2)
+        {\footnotesize\bfseries\color{AmberMain}2. Arrivée dans Kafka (UTC)\\[2pt]\small\texttt{14:24:58} $\Rightarrow$ \textbf{Retard exact : 900 s (15 min)}};
+      \node[draw=RedBorder, fill=RedSoft, rounded corners=6pt, text width=9.4cm, inner sep=7pt, align=left, below=of e2] (e3)
+        {\footnotesize\bfseries\color{RedMain}3. Décision Spark ($15 > 10$ min)\\[2pt]\footnotesize\color{InkDark} Événement \textbf{rejeté} par l'opérateur à état et vérifié \textbf{absent de Silver}.};
+      \draw[-{Stealth[length=5pt]}, InkMuted, line width=1pt] (e1) -- (e2);
+      \draw[-{Stealth[length=5pt]}, RedMain, line width=1pt] (e2) -- (e3);
+    \end{tikzpicture}
+    \end{center}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 8 — PARTIE 5 : FENÊTRAGE & DELTA LAKE GOLD
+% ===========================================================================
+\startslide{Partie 5 · Pipeline de production}{Fenêtrage temporel et transactions ACID Delta Lake}{Couche Silver dédoublonnée (4\,302 lignes) et indicateurs Gold finalisés}
+
+\begin{takeaway}[TealMain]
+  \textbf{Nettoyage Silver :} dédoublonnage \texttt{dropDuplicatesWithinWatermark(["order\_id","status"])} + enrichissement restaurants $\rightarrow$ \textbf{4\,302 lignes uniques} partitionnées par \texttt{city/date}.
+\end{takeaway}
+
+\vspace{0.25cm}
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{1. Tumbling (Gold Delta)}
+    {\scriptsize\color{InkMuted} Fenêtre fixe \textbf{10 min / ville}}\\[4pt]
+    {\footnotesize\textbf{Fes (\texttt{14:20--14:30}) :}}\\
+    {\footnotesize 470 evt · \textbf{18\,591,98 MAD}}\\[3pt]
+    {\scriptsize 15 fenêtres finalisées · \textbf{0 écart} vs batch}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[SkyMain]{2. Sliding (Annulations)}
+    {\scriptsize\color{InkMuted} \textbf{10 min}, pas de \textbf{5 min / ville}}\\[4pt]
+    {\footnotesize\textbf{Casablanca (\texttt{14:15--14:25}) :}}\\
+    {\footnotesize 132 / 466 evt = \textbf{28,33\,\%}}\\[3pt]
+    {\scriptsize Suivi continu du taux d'annulation}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[AmberMain]{3. Session (Livreurs)}
+    {\scriptsize\color{InkMuted} Inactivité \textbf{5 min / livreur}}\\[4pt]
+    {\footnotesize\textbf{Livreur L-046 :}}\\
+    {\footnotesize 17 événements · \textbf{399 s}}\\[3pt]
+    {\scriptsize Mesure la durée des sessions actives}
+  \end{softbox}
+\end{minipage}
+
+\vspace{0.25cm}
+\begin{softbox}[InkDark]{Historique Delta Lake : \texttt{DESCRIBE HISTORY} sur \texttt{lake/gold/kpi\_city\_10min/}}
+  \begin{minipage}[c]{0.56\textwidth}
+    \footnotesize
+    \begin{tabular}{cllr}
+      \toprule
+      \textbf{Version} & \textbf{Heure UTC} & \textbf{Opération} & \textbf{Lignes} \\
+      \midrule
+      \textbf{v3} & \texttt{14:49:44} & \texttt{STREAMING UPDATE} (Append) & 10 \\
+      \textbf{v2} & \texttt{14:49:30} & \texttt{STREAMING UPDATE} (Append) & 0 \\
+      \textbf{v1} & \texttt{14:33:31} & \texttt{STREAMING UPDATE} (Append) & 5 \\
+      \textbf{v0} & \texttt{14:33:06} & \texttt{STREAMING UPDATE} (Append) & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.41\textwidth}
+    \footnotesize
+    \begin{itemize}
+      \item Journal \texttt{\_delta\_log} garantit des commits \textbf{ACID} atomiques.
+      \item Relecture batch strictement égale aux 15 fenêtres Gold.
+    \end{itemize}
+  \end{minipage}
+\end{softbox}
+
+% ===========================================================================
+% SLIDE 9 — PARTIE 5 : REPRISE APRÈS PANNE & EXACTLY-ONCE
+% ===========================================================================
+\startslide{Partie 5 · Fiabilité et reprise}{Preuve de reprise après coupure (2 min) et Exactly-Once}{Arrêt de la requête pendant 121,5 s, reprise au bon offset sans perte ni doublon}
+
+\begin{minipage}[t]{0.54\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Offsets Kafka avant arrêt vs après reprise (2\,400 messages)}
+    \centering
+    \includegraphics[width=\textwidth,height=6.7cm,keepaspectratio]{assets/offsets_light.png}\\[4pt]
+    {\footnotesize\color{InkBody} \textbf{Vérification :} 2\,268 clés récentes attendues $\rightarrow$ \textbf{0 absente} · \textbf{4\,302} lignes uniques finales.}
+  \end{imgbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.435\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Les 3 piliers de l'Exactly-Once}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Source rejouable :} Kafka permet de relire un batch interrompu.
+      \item \textbf{Checkpoint durable :} enregistre \texttt{offsets/N} et \texttt{commits/N} dans MinIO.
+      \item \textbf{Sink transactionnel :} Parquet (\texttt{\_spark\_metadata}) et Delta (\texttt{\_delta\_log}) — \textbf{contrairement à la console}.
+    \end{enumerate}
+  \end{softbox}
+
+  \vspace{0.26cm}
+  \begin{softbox}[SkyMain]{Pourquoi \texttt{kafka-consumer-groups} est vide ?}
+    {\footnotesize \textbf{Comportement attendu :} Spark pilote sa reprise depuis son \textbf{checkpoint}, sans commiter d'offsets de groupe dans Kafka.}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 10 — PARTIE 6 : GRAPHFRAMES MULTI-TENANT
+% ===========================================================================
+\startslide{Partie 6 · Analyse de graphes (GraphFrames)}{Explorer les accès multi-tenant et isoler chaque client}{Graphe Utilisateurs $\rightarrow$ Rôles $\rightarrow$ Ressources, motifs \texttt{find()} et alertes}
+
+\begin{minipage}[t]{0.56\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Sous-graphe isolé \texttt{tenant\_a} (12 sommets · 13 arêtes)}
+    \centering
+    \vspace{0.1cm}
+    \begin{tikzpicture}[scale=1.02, transform shape,
+      u/.style={draw=SkyBorder, fill=SkySoft, rounded corners=5pt, minimum width=2.2cm, minimum height=0.58cm, font=\footnotesize\ttfamily},
+      r/.style={draw=TealBorder, fill=TealSoft, rounded corners=5pt, minimum width=2.2cm, minimum height=0.58cm, font=\footnotesize\ttfamily},
+      p/.style={draw=AmberBorder, fill=AmberSoft, rounded corners=5pt, minimum width=2.35cm, minimum height=0.58cm, font=\footnotesize\ttfamily},
+      alert/.style={draw=RedMain, line width=1.3pt, fill=RedSoft}
+    ]
+      \node[font=\footnotesize\bfseries\color{SkyMain}] at (0, 4.35) {UTILISATEURS};
+      \node[font=\footnotesize\bfseries\color{TealMain}] at (3.8, 4.35) {RÔLES};
+      \node[font=\footnotesize\bfseries\color{AmberMain}] at (7.6, 4.35) {RESSOURCES};
+
+      \node[u, alert] (u0) at (0, 3.55) {user\_0};
+      \node[u] (u1) at (0, 2.66) {user\_1};
+      \node[u] (u2) at (0, 1.77) {user\_2};
+      \node[u] (u3) at (0, 0.88) {user\_3};
+      \node[u] (u4) at (0, 0.0) {user\_4};
+
+      \node[r] (r0) at (3.8, 3.30) {role\_0};
+      \node[r] (r1) at (3.8, 1.77) {role\_1};
+      \node[r] (r2) at (3.8, 0.24) {role\_2};
+
+      \node[p, alert] (p0) at (7.6, 3.50) {resource\_0};
+      \node[p] (p1) at (7.6, 2.34) {resource\_1};
+      \node[p] (p2) at (7.6, 1.18) {resource\_2};
+      \node[p] (p3) at (7.6, 0.02) {resource\_3};
+
+      \foreach \s/\d in {u0/r0, u0/r1, u0/r2, u1/r1, u2/r2, u3/r0, u4/r1}
+        \draw[-{Stealth[length=4pt]}, InkMuted!75, line width=0.8pt] (\s.east) -- (\d.west);
+      \foreach \s/\d in {r0/p0, r0/p3, r1/p0, r1/p1, r2/p0, r2/p2}
+        \draw[-{Stealth[length=4pt]}, TealMain!80, line width=0.8pt] (\s.east) -- (\d.west);
+    \end{tikzpicture}\\[5pt]
+    {\footnotesize\color{InkBody} \textbf{Rouge :} seuil atteint ($\ge 3$ rôles sur \texttt{user\_0} ou $\ge 3$ accès sur \texttt{resource\_0}).}
+  \end{imgbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.415\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{3 points clés à expliquer}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Isolation stricte :} IDs préfixés (\texttt{tenant\_a:user:0}) sur 3 tenants (36 sommets, 39 arêtes) $\rightarrow$ \textbf{0 lien inter-tenant}.
+      \item \textbf{Motifs \texttt{find()} :} \textbf{42 chemins} complets \texttt{user $\rightarrow$ role $\rightarrow$ resource} (14 par tenant).
+      \item \textbf{6 alertes motivées :} \texttt{user:0} et \texttt{resource:0} signalés sur chaque tenant.
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.26cm}
+  \begin{softbox}[AmberMain]{Interprétation rigoureuse}
+    {\footnotesize Une forte concentration de rôles ou d'accès est un \textbf{signal d'audit structurel}, pas une preuve automatique de fraude.}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 11 — PARTIE 6 : GRAPHX (SCALA) VS GRAPHFRAMES
+% ===========================================================================
+\startslide{Partie 6 · GraphX (Scala) vs GraphFrames}{Algorithmes de graphe et concordance des résultats}{PageRank, Composantes Connexes et comparaison des deux APIs}
+
+\begin{minipage}[t]{0.48\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[SkyMain]{GraphFrames vs GraphX en un coup d'œil}
+    \centering\footnotesize
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{Critère} & \textbf{GraphFrames} & \textbf{GraphX} \\
+      \midrule
+      API / Langage & PySpark / DataFrame & Scala / RDD \\[3pt]
+      ID sommet & \texttt{String} & \texttt{VertexId (Long)} \\[3pt]
+      Force & Motifs \texttt{find()}, SQL & PageRank, CC, Pregel \\[3pt]
+      Temps mesuré & 2,8 s (degrés) & 3,9--23,2 s (JVM/RDD) \\
+      \bottomrule
+    \end{tabular}
+  \end{softbox}
+
+  \vspace{0.28cm}
+  \begin{softbox}[TealMain]{Commandes reproductibles}
+    {\scriptsize\textbf{GraphFrames (0.9.3) :}\\[2pt]
+    \texttt{--packages io.graphframes:graphframes-spark3\_2.12:0.9.3}\\[6pt]
+    \textbf{GraphX (Scala 2.12.18) :}\\[2pt]
+    \texttt{spark-shell --master spark://spark-master:7077 -i 06\_graphx.scala}}
+  \end{softbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.495\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[InkDark]{Résultats validés sur les 3 tenants}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Concordance 100\,\% :} zéro écart entre les degrés GraphFrames (PySpark) et GraphX (Scala) sur \texttt{tenant\_a}, \texttt{tenant\_b} et \texttt{tenant\_c}.
+      \item \textbf{PageRank (10 itérations) :} \texttt{resource:0} obtient la centralité la plus haute (\textbf{2,1852}), devant \texttt{role:1} (\textbf{1,5973}).
+      \item \textbf{Composantes connexes :} 1 seule composante par tenant, aucun sommet isolé.
+      \item \textbf{Exports Gold :} résultats sauvegardés en Parquet partitionné par \texttt{tenant\_id} dans \texttt{lake/gold/graph\_analysis/}.
+    \end{itemize}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 12 — RESTITUTION : DASHBOARD NEXT.JS
+% ===========================================================================
+\startslide{Restitution finale · Dashboard Next.js}{Consulter tous les indicateurs dans une interface claire}{Console multi-tenant \textbf{PulseLake SaaS} branchée sur nos données vérifiées}
+
+\begin{minipage}[t]{0.62\textwidth}
+  \vspace{0pt}
+  \begin{imgbox}{Capture réelle : Dashboard Next.js (\texttt{localhost:3000})}
+    \centering
+    \includegraphics[width=\textwidth,height=7.5cm,keepaspectratio]{assets/dashboard_preview.png}
+  \end{imgbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.355\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{4 vues prêtes pour la démo}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Vue d'ensemble :} KPIs clés, fenêtres Delta Gold et filtre par ville.
+      \item \textbf{Batch \& Perf :} benchmarks Catalyst ($\times$2,40 / $\times$2,36) et top catégories.
+      \item \textbf{Streaming \& Delta :} reprise Kafka, \texttt{DESCRIBE HISTORY} et sessions livreurs.
+      \item \textbf{Graphe multi-tenant :} sélecteur de tenant isolé et inspection interactive PageRank.
+    \end{itemize}
+  \end{softbox}
+
+  \vspace{0.24cm}
+  \begin{softbox}[SkyMain]{API serveur intégrée}
+    {\footnotesize Route \texttt{GET /api/analytics} alimentée directement par nos fichiers de campagne \texttt{report/evidence/}.}
+  \end{softbox}
+\end{minipage}
+
+% ===========================================================================
+% SLIDE 13 — BILAN, LIMITES & DÉMO LIVE
+% ===========================================================================
+\startslide{Conclusion}{Bilan, limites honnêtes et plan de démonstration live}{Synthèse des 6 parties validées et déroulé de la démonstration (10 minutes)}
+
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[TealMain]{Ce qui est validé}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{6/6 parties} exécutées et vérifiées.
+      \item Gains prouvés : \textbf{$\times$2,40} SQL et \textbf{$\times$2,36} Natif.
+      \item Reprise checkpoint \textbf{0 perte} + \textbf{15} fenêtres Delta.
+      \item \textbf{0 fuite} multi-tenant + Dashboard Next.js.
+    \end{itemize}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[AmberMain]{Limites assumées}
+    \footnotesize
+    \begin{itemize}
+      \item POC exécuté sur \textbf{1 seul hôte} et \textbf{1 broker Kafka}.
+      \item Volumes de test (50k batch / 36 sommets synthétiques).
+      \item Delta sur MinIO limité à \textbf{1 seul driver} écrivain (\texttt{S3SingleDriverLogStore}).
+    \end{itemize}
+  \end{softbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \vspace{0pt}
+  \begin{softbox}[SkyMain]{Démo Live (10 min)}
+    \footnotesize
+    \begin{enumerate}
+      \item Cluster Spark UI + couches MinIO.
+      \item Streaming Kafka, Delta History \& reprise.
+      \item Graphe GraphFrames / GraphX Scala.
+      \item Navigation live sur le \textbf{Dashboard Next.js}.
+    \end{enumerate}
+  \end{softbox}
+\end{minipage}
+
+\vspace{0.7cm}
+\begin{takeaway}[TealMain]
+  \centering
+  {\Large\bfseries\color{TealMain} Merci pour votre attention !}\\[4pt]
+  {\small\color{InkBody} Nous sommes à votre disposition pour la démonstration live et vos questions.}
+\end{takeaway}
+
+\end{document}

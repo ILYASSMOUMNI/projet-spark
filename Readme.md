@@ -16,6 +16,8 @@ This repository contains the source-code deliverables. Reports, PDFs, screenshot
 | 4 - Structured Streaming | `producer.py`, `notebooks/04_structured_streaming.py` |
 | 5 - Production pipeline | `notebooks/05_production_pipeline.py` |
 | 6 - Graphs | `notebooks/06_graphframes.py`, `notebooks/06_graphx.scala` |
+| Dashboard | `dashboard/` (Next.js 15 App Router analytics UI + `/api/analytics`) |
+| Presentation & Report | `presentation/soutenance_saas_multitenant.tex`, `output/pdf/` |
 
 `platform_common.py`, `cluster_guard.py` and `benchmark_distance.py` are required shared modules. The two input datasets are included under `data/`. `.env.example`, `requirements.txt` and `.dockerignore` support deployment.
 
@@ -99,6 +101,7 @@ GraphFrames validates tenant isolation, motifs, degrees and explicit anomaly thr
 | Jupyter | http://localhost:8888 | jupyter:8888 |
 | MinIO console/API | http://localhost:9001 / http://localhost:9000 | minio:9000 |
 | Kafka | localhost:9092 | kafka:29092 |
+| Next.js Dashboard | http://localhost:3000 | `cd dashboard && npm install && npm run dev` |
 
 History events remain under `notebooks/spark-events/` after an application stops. The History Server uses Spark's existing UID with Jupyter's file group to read mode-660 event logs through a read-only mount. Locally generated evidence is not part of the source-code submission.
 
